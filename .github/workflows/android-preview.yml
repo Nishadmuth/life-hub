@@ -1,0 +1,41 @@
+
+name: LIFE HUB Android Preview APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      eas_project_id:
+        description: Expo EAS Project ID
+        required: true
+        type: string
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Setup EAS project
+        run: |
+          npm install --global eas-cli
+          npx eas-cli project:init --id "${{ inputs.eas_project_id }}" --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build Android APK
+        run: eas build --platform android --profile preview --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
